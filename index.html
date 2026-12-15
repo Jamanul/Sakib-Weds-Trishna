@@ -975,7 +975,7 @@
           />
         </svg>
 
-        <!-- RSVP Email Section (sends directly to jamanul.karim@gmail.com) -->
+        <!-- RSVP Email Section (Web3Forms -> jamanul.karim@gmail.com) -->
         <section class="rv rsvp" id="rsvp">
           <h2>আপনি কি আসছেন?</h2>
           <p class="rsvp-sub">চিঠিটা বাক্সে ফেলে দিন, আমরা পেয়ে যাব</p>
@@ -1148,7 +1148,7 @@
       addEventListener("resize", rq);
       sc();
 
-      // RSVP button toggle + direct email submission to jamanul.karim@gmail.com
+      // RSVP button toggle + fast Web3Forms email delivery
       var rsvpOpts = document.querySelectorAll(".rsvp-opt"),
         statusInput = document.getElementById("guestStatus"),
         rsvpForm = document.getElementById("rsvpForm"),
@@ -1184,27 +1184,27 @@
         rsvpSubmit.textContent = "চিঠি পাঠানো হচ্ছে...";
         rsvpMsg.textContent = "";
 
-        fetch("https://formsubmit.co/ajax/ff01fd80b3f4ccd5ed7aa248c6196d24", {
+        fetch("https://api.web3forms.com/submit", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
           body: JSON.stringify({
-            _subject:
+            access_key: "af213dd7-09a2-4404-b528-715b69f0cdb4",
+            subject:
               "বিয়ের নিমন্ত্রণ RSVP — " + guestName + " (" + attendance + ")",
-            _template: "table",
-            _captcha: "false",
+            from_name: "সাকিব ও তৃষ্ণার নিমন্ত্রণপত্র",
             অতিথির_নাম: guestName,
             উপস্থিতি: attendance,
             বার্তা: guestNote || "(কোনো বার্তা লেখা হয়নি)",
           }),
         })
           .then(function (res) {
-            if (!res.ok) throw new Error("Network error");
             return res.json();
           })
-          .then(function () {
+          .then(function (data) {
+            if (!data.success) throw new Error("Failed");
             rsvpForm.innerHTML =
               '<div class="rsvp-done">' +
               "<h3>ধন্যবাদ, " +
