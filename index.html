@@ -8,8 +8,8 @@
     />
     <title>সাকিব ও তৃষ্ণার বিয়ের নিমন্ত্রণ</title>
     <meta
-      name="claude:search"
-      content="Bangla digital wedding invitation for Sakib and Trishna on 26 December 2026. Tap a wax seal to open a stitched envelope, then see cartoon couple scenes, a live countdown, event details and a map link. Looks like a hand-drawn maroon and cream wedding card."
+      name="description"
+      content="সাকিব ও তৃষ্ণার বিয়ের ডিজিটাল নিমন্ত্রণপত্র — ২৬ ডিসেম্বর ২০২৬।"
     />
     <link
       rel="stylesheet"
@@ -359,13 +359,35 @@
         color: var(--paper);
         font: 500 17px/1.4 var(--body);
         cursor: pointer;
-        transition: filter 0.15s;
+        transition:
+          filter 0.15s,
+          opacity 0.15s;
       }
       .rsvp-submit:hover {
         filter: brightness(1.1);
       }
       .rsvp-submit:active {
         filter: brightness(0.92);
+      }
+      .rsvp-submit:disabled {
+        opacity: 0.7;
+        cursor: wait;
+      }
+      .rsvp-msg {
+        margin-top: 12px;
+        font-size: 15px;
+        text-align: center;
+        color: var(--wine);
+        min-height: 24px;
+      }
+      .rsvp-done {
+        text-align: center;
+        padding: 14px 6px;
+      }
+      .rsvp-done h3 {
+        font-size: 26px;
+        color: var(--wine);
+        margin-bottom: 6px;
       }
 
       /* Cover envelope */
@@ -386,7 +408,6 @@
         pointer-events: none;
       }
       .env {
-        /* Lowered ~50px from top while keeping bottom edge visible and all layers locked */
         --sw: min(385px, 92vw, calc((100svh - 50px) * 0.5595));
         position: absolute;
         bottom: 4px;
@@ -476,7 +497,7 @@
         opacity: 0;
         transition: opacity 0.05s 0.55s;
       }
-      /* Heart card tucked inside the pocket, warm cream tone (no stark white flash) */
+      /* Heart card tucked inside the pocket, warm cream tone */
       .env .letter {
         left: 9%;
         width: 82%;
@@ -635,7 +656,6 @@
           z-index: 1;
         }
       }
-      /* Appears only after flap has opened, slides up cleanly behind pocket, then expands */
       .open .letter {
         animation: rise 1.85s 1.2s cubic-bezier(0.37, 0, 0.25, 1) forwards;
       }
@@ -683,7 +703,8 @@
           animation-delay: 0s !important;
           transition-duration: 0.01s !important;
         }
-        .art.on .b {
+        .art.on .b,
+        .env .peek .b {
           visibility: hidden !important;
         }
         .rv {
@@ -836,6 +857,7 @@
         <section style="padding-bottom: 6px">
           <h2>কবে, কোথায়</h2>
         </section>
+
         <section class="rv ev" style="--c: #8b1f3a">
           <div class="art on" style="--d: 1.2s">
             <img
@@ -953,7 +975,7 @@
           />
         </svg>
 
-        <!-- RSVP Frontend Section -->
+        <!-- RSVP Email Section (sends directly to jamanul.karim@gmail.com) -->
         <section class="rv rsvp" id="rsvp">
           <h2>আপনি কি আসছেন?</h2>
           <p class="rsvp-sub">চিঠিটা বাক্সে ফেলে দিন, আমরা পেয়ে যাব</p>
@@ -972,7 +994,7 @@
               <button
                 type="button"
                 class="rsvp-opt"
-                data-status="yes"
+                data-status="হ্যাঁ, আসছি"
                 aria-pressed="false"
               >
                 হ্যাঁ, আসছি
@@ -980,7 +1002,7 @@
               <button
                 type="button"
                 class="rsvp-opt"
-                data-status="no"
+                data-status="পারছি না"
                 aria-pressed="false"
               >
                 পারছি না
@@ -993,7 +1015,15 @@
             >
             <textarea id="guestNote" name="note" rows="4"></textarea>
 
-            <button type="submit" class="rsvp-submit">চিঠি পাঠান</button>
+            <button type="submit" class="rsvp-submit" id="rsvpSubmit">
+              চিঠি পাঠান
+            </button>
+            <p
+              class="rsvp-msg"
+              id="rsvpMsg"
+              role="status"
+              aria-live="polite"
+            ></p>
           </form>
         </section>
 
@@ -1118,9 +1148,13 @@
       addEventListener("resize", rq);
       sc();
 
-      // RSVP frontend button toggle
+      // RSVP button toggle + direct email submission to jamanul.karim@gmail.com
       var rsvpOpts = document.querySelectorAll(".rsvp-opt"),
-        statusInput = document.getElementById("guestStatus");
+        statusInput = document.getElementById("guestStatus"),
+        rsvpForm = document.getElementById("rsvpForm"),
+        rsvpSubmit = document.getElementById("rsvpSubmit"),
+        rsvpMsg = document.getElementById("rsvpMsg");
+
       rsvpOpts.forEach(function (btn) {
         btn.addEventListener("click", function () {
           rsvpOpts.forEach(function (b) {
@@ -1130,14 +1164,62 @@
           btn.classList.add("active");
           btn.setAttribute("aria-pressed", "true");
           statusInput.value = btn.getAttribute("data-status");
+          rsvpMsg.textContent = "";
         });
       });
-      document
-        .getElementById("rsvpForm")
-        .addEventListener("submit", function (e) {
-          e.preventDefault();
-          // Hook up your RSVP submission logic here later
-        });
+
+      rsvpForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var guestName = document.getElementById("guestName").value.trim(),
+          attendance = statusInput.value,
+          guestNote = document.getElementById("guestNote").value.trim();
+
+        if (!attendance) {
+          rsvpMsg.textContent =
+            "অনুগ্রহ করে ‘হ্যাঁ, আসছি’ বা ‘পারছি না’ বেছে নিন";
+          return;
+        }
+
+        rsvpSubmit.disabled = true;
+        rsvpSubmit.textContent = "চিঠি পাঠানো হচ্ছে...";
+        rsvpMsg.textContent = "";
+
+        fetch("https://formsubmit.co/ajax/jamanul.karim@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            _subject:
+              "বিয়ের নিমন্ত্রণ RSVP — " + guestName + " (" + attendance + ")",
+            _template: "table",
+            _captcha: "false",
+            অতিথির_নাম: guestName,
+            উপস্থিতি: attendance,
+            বার্তা: guestNote || "(কোনো বার্তা লেখা হয়নি)",
+          }),
+        })
+          .then(function (res) {
+            if (!res.ok) throw new Error("Network error");
+            return res.json();
+          })
+          .then(function () {
+            rsvpForm.innerHTML =
+              '<div class="rsvp-done">' +
+              "<h3>ধন্যবাদ, " +
+              guestName.replace(/[<>&"]/g, "") +
+              "!</h3>" +
+              "<p>আপনার চিঠি আমাদের কাছে পৌঁছে গেছে।</p>" +
+              "</div>";
+          })
+          .catch(function () {
+            rsvpSubmit.disabled = false;
+            rsvpSubmit.textContent = "চিঠি পাঠান";
+            rsvpMsg.textContent =
+              "দুঃখিত, চিঠি পাঠানো যায়নি। আবার চেষ্টা করুন।";
+          });
+      });
     </script>
   </body>
 </html>
